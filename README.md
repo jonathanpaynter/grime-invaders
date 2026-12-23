@@ -1,23 +1,23 @@
-# Grime Invaders
+# Grime Invaders — Kitchen Rush
 
-**Spray. Sparkle. Survive.** A small retro browser arcade game starring a Windex bottle defending the glass from invading spots.
+Play: https://jonathanpaynter.github.io/grime-invaders/
 
-## Play
+A people-free, illustrated kitchen speed-cleaning game: oak cabinets, blue floral wallpaper, a stained-glass pendant, and an island.
 
-https://jonathanpaynter.github.io/grime-invaders/
+## How to play
 
-- Phone/tablet: drag on the game field to move and auto-spray, or use the buttons.
-- Keyboard: arrows or A/D to move, hold Space to spray, X for a power wipe, P to pause.
-- Grease needs two hits. Every third wave brings the Mega Smudge.
-- Chain quick cleans for combos; every ten spots gives five seconds of triple spray.
-- Three hearts. One power wipe per wave. Survive as long as possible!
+- Spray brown spots, then select the paper towel and tap or drag over blue spots to wipe them.
+- Clear three rounds of 6, 8 and 10 spots. Lowest total time wins.
+- Mouse and touch controls; keyboard users can Tab to spots and press Enter. Press 1 / 2 to switch tools and P to pause.
+- The timer pauses between rounds and when the page loses focus.
+- Optional sound, round splits and a personal best saved on this browser. No shared leaderboard, sign-in, analytics or external dependencies.
 
-Sound is optional. Personal best scores are stored on the current browser only; there is no shared leaderboard, sign-in, analytics, or external dependency.
+## Hosting and continuity
 
-## Hosting and updates
+GitHub Pages publishes index.html from main. The existing address and QR code remain valid. The complete game and SVG kitchen are in index.html. Older versions remain in Git history.
 
-GitHub Pages publishes the root of the `main` branch. Edit `index.html` and commit a new version; Pages will republish it. The game address and any QR code pointing to it stay the same. The complete game is one HTML file using Canvas, CSS, and JavaScript.
+Completed December 23, 2026: kitchen illustration, spray/wipe mechanics, three-round timer, pause/resume/restart, best-time storage, responsive layout and accessible spot buttons.
 
 ## Credits
 
-Original code and pixel graphics created for this prototype. Windex is a trademark of its respective owner. This unofficial game is not affiliated with or endorsed by the brand.
+Original code and vector artwork. Windex is a trademark of its respective owner. This unofficial game is not affiliated with or endorsed by the brand.
