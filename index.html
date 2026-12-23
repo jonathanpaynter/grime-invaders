@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071019"><meta name="description" content="Grime Invaders: a tiny retro arcade game. Grab your Windex and defend the glass!">
+<title>Grime Invaders • Spray. Sparkle. Survive.</title>
+<style>
+:root{color-scheme:dark;--ink:#071019;--paper:#eafaff;--blue:#49dfff;--lime:#c7ff70;--muted:#8babb7;--line:#23424e}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 75% 20%,#12313c 0,transparent 55%),var(--ink);color:var(--paper);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;min-height:100svh}
+button{font:inherit;cursor:pointer;color:inherit;touch-action:manipulation}
+button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--lime);outline-offset:4px}
+button:disabled{opacity:.4;cursor:default}
+header{max-width:1060px;margin:auto;padding:24px 28px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);font-size:11px;letter-spacing:2px}
+header b{color:var(--lime)}
+header span{color:var(--muted)}
+main{max-width:1060px;margin:auto;padding:34px 28px;display:grid;grid-template-columns:1fr 480px;gap:55px;align-items:center}
+.eyebrow{font-size:11px;letter-spacing:3px;color:var(--blue);display:flex;align-items:center;gap:9px}
+.dot{width:7px;height:7px;background:var(--blue);box-shadow:0 0 14px var(--blue)}
+h1{font-size:clamp(42px,5.4vw,66px);line-height:.96;letter-spacing:-4px;margin:25px 0 20px;font-weight:900}
+h1 span{color:var(--lime);text-shadow:4px 4px 0 #30422c}
+.tagline{font-size:15px;line-height:1.7;color:#b8cdd5;max-width:330px}
+.tagline strong{color:white}
+.rule{height:1px;background:var(--line);margin:30px 0}
+.instructions{display:grid;gap:15px;font-size:12px;color:var(--muted);line-height:1.6}
+.instructions b{color:var(--paper)}
+kbd{display:inline-block;border:1px solid #42616d;border-bottom:3px solid #42616d;padding:2px 6px;border-radius:3px;color:var(--paper);font:inherit}
+.bestiary{margin-top:28px;display:flex;gap:15px;font-size:10px;color:var(--muted)}
+.bestiary i{width:9px;height:9px;display:inline-block;margin-right:5px}
+.machine{width:100%;max-width:480px;margin:auto}
+.hud{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px;padding:15px 18px;background:#10232d;border:1px solid #335565;border-bottom:0;border-radius:12px 12px 0 0}
+.hud label{display:block;font-size:9px;letter-spacing:2px;color:var(--muted);margin-bottom:6px}
+.hud strong{font-size:20px;color:var(--lime)}
+.hud .right{text-align:right}
+.hud .right strong{color:#ff8992}
+.screen{position:relative;border:1px solid #335565;background:#091720;overflow:hidden;box-shadow:0 12px 65px #0005}
+canvas{display:block;width:100%;height:auto;aspect-ratio:4/5;touch-action:none;image-rendering:pixelated}
+.screen:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#0002 3px 4px);opacity:.4}
+.overlay{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;padding:30px;text-align:center;background:#051119c9;backdrop-filter:blur(2px)}
+.overlay[hidden]{display:none}
+.card{width:100%}
+.badge{display:inline-block;padding:7px 11px;border:1px solid #3f6370;color:var(--blue);font-size:10px;letter-spacing:2px}
+.card h2{font-size:32px;line-height:1.1;letter-spacing:-1px;margin:22px 0 12px}
+.card p{color:#b2cad4;font-size:12px;line-height:1.8;margin:12px auto 24px;max-width:295px}
+.primary{border:0;background:var(--lime);color:#142311;padding:17px 23px;font-weight:900;letter-spacing:1px;box-shadow:0 5px 0 #698c36;width:100%;max-width:290px}
+.primary:active{transform:translateY(3px);box-shadow:0 2px 0 #698c36}
+.card small{display:block;margin-top:22px;color:#7e9faa;font-size:10px;line-height:1.7}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0}
+.toolbar button{border:1px solid var(--line);background:#10212a;padding:10px;font-size:10px;min-height:38px}
+.toolbar span{font-size:10px;color:var(--muted)}
+.controls{display:grid;grid-template-columns:1fr 1fr 2fr 1.5fr;gap:8px}
+.controls button{user-select:none;-webkit-user-select:none;touch-action:none;border:1px solid #345462;background:#142d38;min-height:51px;border-bottom:4px solid #294954;font-weight:bold;font-size:12px}
+.controls .spray{color:var(--blue)}
+.controls .wipe{color:var(--lime)}
+.controls button:active{background:#294a57}
+.hint{text-align:center;color:var(--muted);font-size:10px;line-height:1.7;margin:13px 0 0}
+.status{min-height:20px;color:var(--blue);font-size:11px;text-align:center;margin-top:10px}
+footer{max-width:1060px;margin:auto;padding:0 28px 22px;color:#698b98;font-size:9px;line-height:1.7;display:flex;justify-content:space-between;gap:20px}
+a{color:#92b3bf}
+details{margin-top:18px;font-size:11px;line-height:1.8;color:var(--muted)}
+summary{cursor:pointer;color:#c2d7df}
+details p{margin:8px 0}
+@media(max-width:800px){header{padding:16px 18px}
+header span{font-size:9px;letter-spacing:1px}
+main{display:block;padding:20px 16px;max-width:520px}
+.intro .eyebrow,.intro .rule,.intro .instructions,.intro .bestiary{display:none}
+h1{font-size:36px;letter-spacing:-2px;margin:0 0 8px}
+h1 br{display:none}
+h1 span{margin-left:8px}
+.tagline{font-size:11px;margin:0 0 18px;max-width:none}
+.tagline .extra{display:none}
+footer{padding:0 18px 18px;font-size:8px}
+.hud{padding:11px 14px}
+.hud strong{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){.screen:after{display:none}
+}
+
+</style>
+</head>
+<body>
+<header><b>✦ QUARTER-FREE ARCADE</b><span>EST. 1982-ISH / VOL. 01</span></header>
+<main>
+<section class="intro"><div class="eyebrow"><i class="dot"></i> THE GLASS NEEDS A HERO</div><h1>GRIME<br><span>INVADERS</span></h1><p class="tagline"><strong>Spray. Sparkle. Survive.</strong><br><span class="extra">An unreasonable amount of grime.<br>One extremely determined bottle of Windex.</span></p><div class="rule"></div><div class="instructions"><div><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> &nbsp;<b>Move your bottle</b></div><div><kbd>SPACE</kbd> &nbsp;<b>Hold to spray</b></div><div><kbd>X</kbd> &nbsp;<b>Power wipe</b> · once per wave</div><div><kbd>P</kbd> &nbsp;<b>Pause</b> · cleaning can wait</div></div><div class="bestiary"><span><i style="background:#c58aff"></i>DUST</span><span><i style="background:#ffc974"></i>GREASE</span><span><i style="background:#b6f776"></i>GOO</span></div></section>
+<section class="machine" aria-label="Grime Invaders arcade game">
+<div class="hud"><div><label>SCORE</label><strong id="score">000000</strong></div><div><label>WAVE</label><strong id="wave">01</strong></div><div class="right"><label>GLASS HEALTH</label><strong id="health">♥ ♥ ♥</strong></div></div>
+<div class="screen"><canvas id="game" width="480" height="600" tabindex="0" aria-label="Game field. Move with arrows or A D, hold Space to spray, X to wipe, P to pause. On touch screens drag across the glass to move and spray.">Your browser needs canvas support to play this game.</canvas><div class="overlay" id="overlay"><div class="card"><span class="badge" id="badge">100% STREAK-FREE CHAOS</span><h2 id="headline">READY, AIM,<br>SPARKLE.</h2><p id="message">Stop the spots before they reach the sill. Dodge the drips. Make that glass embarrassingly clean.</p><button id="start" class="primary">LET'S CLEAN →</button><small id="subtext">Drag on the glass to move &amp; auto-spray.<br>Or use the controls below. No coins required.</small></div></div></div>
+<div class="toolbar"><span>BEST <b id="best">000000</b></span><div><button id="sound" aria-pressed="false">SOUND: OFF</button> <button id="pause" disabled>PAUSE</button></div></div>
+<div class="controls"><button id="left" aria-label="Move left">◀</button><button id="right" aria-label="Move right">▶</button><button id="spray" class="spray">SPRAY</button><button id="wipe" class="wipe" disabled>WIPE ×1</button></div><p class="hint">PHONE: drag on the glass to move + spray.<br>Quick cleans build combos. Every 10 spots = triple spray!</p><div class="status" id="status" role="status" aria-live="polite">Your shift starts when you say so.</div>
+<details><summary>Field manual / how to win</summary><p>Keep cleaning for as long as you can. Grease takes two hits. Every third wave brings the Mega Smudge. You have three hearts; a drip hit or an escaped spot costs one. Wipe clears ordinary spots and heavily damages the boss. Each new wave restores your wipe. Ten cleans activate five seconds of triple spray. Your best score stays on this browser only.</p></details>
+</section></main>
+<footer><span>A tiny, unofficial arcade experiment.<br>Windex is a trademark of its owner. Not affiliated or endorsed.</span><span>BUILT FOR THE JOY OF IT.<br>NO ADS. NO SIGN-IN. JUST SHINE.</span></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d');
+const W=480,H=600,keys=new Set(),colors=['#c58aff','#ffc974','#b6f776'];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let state='ready',score=0,wave=0,lives=3,best=0,px=240,shots=[],enemies=[],drips=[],particles=[],floaters=[],dir=1,cooldown=0,dripClock=0,wipeReady=true,invincible=0,combo=0,comboClock=0,kills=0,triple=0,tick=0,last=0,transition=0,flash=0,pointer=null,sound=false,audio=null;
+try{best=Number(localStorage.getItem('grime-invaders-best'))||0}
+catch(e){}
+
+$('best').textContent=String(best).padStart(6,'0');
+function tone(f,d=.08,type='square',vol=.025){if(!sound)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(f,audio.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(40,f*.45),audio.currentTime+d);g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}
+catch(e){}
+}
+
+function hud(){ $('score').textContent=String(score).padStart(6,'0');$('wave').textContent=String(wave).padStart(2,'0');$('health').textContent='♥ '.repeat(lives).trim()||'—';$('wipe').disabled=!wipeReady||state!=='playing';$('wipe').textContent=wipeReady?'WIPE ×1':'WIPE ×0';$('pause').disabled=!['playing','paused'].includes(state);$('pause').textContent=state==='paused'?'RESUME':'PAUSE';}
+
+function announce(t){$('status').textContent=t}
+
+function burst(x,y,c,n=14){for(let i=0;i<(reduce?4:n);i++){let a=Math.random()*Math.PI*2,v=35+Math.random()*130;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.3+Math.random()*.35,c}
+)}
+}
+
+function label(x,y,text,c='#c7ff70'){floaters.push({x,y,text,c,life:1}
+)}
+
+function nextWave(){wave++;wipeReady=true;dir=1;shots=[];drips=[];enemies=[];transition=0;dripClock=1.3;combo=0;const boss=wave%3===0;if(boss){enemies.push({x:240,y:95,r:43,hp:20+wave*2,max:20+wave*2,type:2,boss:true,phase:0}
+);announce('MEGA SMUDGE! Even the grime has a manager.')}
+else{let rows=Math.min(4,2+Math.floor(wave/2));for(let r=0;r<rows;r++)for(let c=0;c<6;c++){const type=(r+c+wave)%3;enemies.push({x:72+c*65,y:72+r*58,r:18,hp:type===1?2:1,type,boss:false,phase:Math.random()*6}
+)}
+announce('Wave '+wave+' — '+['The glass is half dirty.','Time to make a clean getaway.','No spot left behind.'][wave%3])}
+hud()}
+
+function start(){score=0;wave=0;lives=3;px=240;shots=[];enemies=[];drips=[];particles=[];floaters=[];cooldown=0;invincible=0;combo=0;comboClock=0;kills=0;triple=0;flash=0;keys.clear();pointer=null;state='playing';$('overlay').hidden=true;nextWave();tone(740,.15);canvas.focus()}
+
+function finish(){state='over';keys.clear();pointer=null;if(score>best){best=score;try{localStorage.setItem('grime-invaders-best',String(best))}
+catch(e){}
+}
+$('best').textContent=String(best).padStart(6,'0');$('badge').textContent='SHIFT COMPLETE';$('headline').textContent=score>=1500?'A CLEAR LEGEND.':'YOU MISSED A SPOT.';$('message').textContent='Score '+score.toLocaleString()+' • Wave '+wave+' • '+kills+' spots cleaned. The grime has requested a rematch.';$('start').textContent='CLEAN AGAIN →';$('subtext').textContent='Best on this browser: '+best.toLocaleString();$('overlay').hidden=false;announce('Shift complete. Try again for a cleaner score.');hud();tone(130,.4,'sawtooth')}
+
+function pause(){if(!['playing','paused'].includes(state))return;if(state==='playing'){state='paused';keys.clear();pointer=null;$('badge').textContent='UNION-MANDATED CLEANING BREAK';$('headline').textContent='TAKE A BREATHER.';$('message').textContent='The spots can wait. Your sparkling legacy is on hold.';$('start').textContent='BACK TO THE GLASS →';$('subtext').textContent='Press P or the button to resume.';$('overlay').hidden=false}
+else{state='playing';$('overlay').hidden=true;canvas.focus()}
+hud()}
+
+function damage(){if(invincible>0||state!=='playing')return;lives--;combo=0;invincible=1.5;flash=.16;burst(px,540,'#ff8992',18);tone(100,.18,'sawtooth');announce('Oof. That will leave a streak.');hud();if(lives<=0)finish()}
+
+function clean(e,wiped=false){kills++;combo=wiped?0:(comboClock>0?Math.min(combo+1,5):1);comboClock=wiped?0:1.5;let points=(e.boss?500:e.type===1?30:20)*Math.max(1,combo);score+=points;burst(e.x,e.y,colors[e.type],e.boss?50:14);label(e.x,e.y,'+'+points+(combo>1?' ×'+combo:''));tone(450+combo*90,.08);if(kills%10===0){triple=5;announce('TRIPLE SPRAY! Aggressively spotless for 5 seconds.')}
+hud()}
+
+function wipe(){if(state!=='playing'||!wipeReady)return;wipeReady=false;flash=.3;drips=[];for(let i=enemies.length-1;i>=0;i--){let e=enemies[i];e.hp-=12;if(e.hp<=0){clean(e,true);enemies.splice(i,1)}
+else{burst(e.x,e.y,'#49dfff',25);label(e.x,e.y,'POWER WIPE!')}
+}
+announce('POWER WIPE! A very satisfying shortcut.');tone(880,.3,'sawtooth');hud()}
+
+function fire(){shots.push({x:px,y:502,vx:0}
+);if(triple>0){shots.push({x:px-7,y:507,vx:-100}
+,{x:px+7,y:507,vx:100}
+)}
+tone(760,.045,'triangle',.015)}
+
+function update(dt){tick+=dt;particles=particles.filter(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;return p.life>0}
+);floaters=floaters.filter(f=>{f.life-=dt;f.y-=26*dt;return f.life>0}
+);flash=Math.max(0,flash-dt);if(state!=='playing')return;invincible=Math.max(0,invincible-dt);triple=Math.max(0,triple-dt);comboClock-=dt;cooldown-=dt;if(keys.has('ArrowLeft')||keys.has('a')||keys.has('A'))px-=310*dt;if(keys.has('ArrowRight')||keys.has('d')||keys.has('D'))px+=310*dt;px=Math.max(24,Math.min(W-24,px));if((keys.has(' ')||pointer!==null)&&cooldown<=0){fire();cooldown=triple>0?.12:.16}
+
+for(const s of shots){s.y-=480*dt;s.x+=s.vx*dt}
+shots=shots.filter(s=>s.y>-12&&s.x>0&&s.x<W);for(const s of shots){if(s.dead)continue;for(const e of enemies){if(e.hp>0&&Math.hypot(s.x-e.x,s.y-e.y)<e.r+5){s.dead=true;e.hp--;burst(s.x,s.y,'#91f6ff',4);if(e.hp<=0)clean(e);break}
+}
+}
+shots=shots.filter(s=>!s.dead);enemies=enemies.filter(e=>e.hp>0);
+if(enemies.length){const speed=Math.min(95,20+wave*7);let edge=false;for(const e of enemies){e.x+=dir*speed*dt;e.phase+=dt*4;if(e.x+e.r>W-12||e.x-e.r<12)edge=true}
+if(edge){dir*=-1;for(const e of enemies){e.x=Math.max(e.r+13,Math.min(W-e.r-13,e.x));e.y+=e.boss?15:19}
+}
+for(let i=enemies.length-1;i>=0;i--){if(enemies[i].y+enemies[i].r>495){enemies.splice(i,1);damage();if(state!=='playing')return}
+}
+dripClock-=dt;if(dripClock<=0&&enemies.length){let e=enemies[Math.floor(Math.random()*enemies.length)];drips.push({x:e.x,y:e.y+e.r,vy:Math.min(260,110+wave*10)}
+);if(e.boss){drips.push({x:e.x-25,y:e.y,vy:160}
+,{x:e.x+25,y:e.y,vy:160}
+)}
+dripClock=Math.max(.4,1.7-wave*.09)}
+}
+else{transition+=dt;if(transition>1.1){nextWave();tone(900,.18,'triangle')}
+}
+
+for(const d of drips){d.y+=d.vy*dt;if(Math.abs(d.x-px)<19&&d.y>508&&d.y<568){d.dead=true;damage();if(state!=='playing')return}
+}
+drips=drips.filter(d=>!d.dead&&d.y<610)}
+
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
+
+function spot(e){const x=Math.round(e.x),y=Math.round(e.y),r=e.r,c=colors[e.type];ctx.save();ctx.translate(x,y);if(e.boss)ctx.scale(2.2,2.2);const step=Math.sin(e.phase)>0?2:-2;rect(-14,-15,28,30,c);rect(-20,-9,40,18,c);rect(-9,-20,18,40,c);rect(-22,-17+step,7,7,c);rect(15,11-step,9,7,c);rect(-15,14+step,7,8,c);rect(13,-20-step,6,9,c);rect(-10,-5,6,7,'#14232a');rect(5,-5,6,7,'#14232a');rect(-8,-5,2,3,'white');rect(7,-5,2,3,'white');rect(-5,8,12,3,'#14232a');if(e.type===1&&e.hp>1){rect(-10,-13,20,3,'#fff4cc')}
+ctx.restore();if(e.boss){rect(x-43,y-58,86,5,'#28424b');rect(x-43,y-58,86*e.hp/e.max,5,'#b6f776')}
+}
+
+function bottle(x,y){ctx.save();ctx.translate(Math.round(x),y);rect(-16,4,32,43,'#0d79ce');rect(-21,13,42,33,'#22b6f2');rect(-15,46,30,5,'#0b659a');rect(-11,-8,22,15,'#67dbff');rect(-8,-21,16,14,'#ecf5f8');rect(-10,-30,31,10,'#ff5e70');rect(14,-28,13,7,'#ff8791');rect(12,-18,6,13,'#ff5e70');rect(-15,21,30,16,'#f6ffff');ctx.fillStyle='#126bad';ctx.font='bold 9px monospace';ctx.textAlign='center';ctx.fillText('WINDEX',0,32);rect(-15,8,5,9,'#9aeeff');ctx.restore()}
+
+function draw(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#091923';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#15303d';ctx.lineWidth=1;for(let x=0;x<W;x+=48){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+for(let y=0;y<H;y+=48){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+rect(28,24,4,110,'#214452');rect(36,24,4,66,'#1a3946');rect(442,340,4,100,'#183541');rect(0,496,480,2,'#4e7c87');rect(0,580,480,20,'#132e3b');rect(0,580,480,3,'#376575');
+if(state==='ready'){for(let i=0;i<6;i++)spot({x:70+i%3*170,y:90+Math.floor(i/3)*100,r:18,type:i%3,hp:2,phase:tick+i}
+);bottle(240,529)}
+else{for(const e of enemies)spot(e);for(const s of shots){rect(s.x-2,s.y-7,4,13,'#80efff');rect(s.x-1,s.y-11,2,5,'#e7ffff')}
+for(const d of drips){rect(d.x-3,d.y-7,6,13,'#ff8992');rect(d.x-1,d.y-11,2,5,'#ff8992')}
+if(invincible<=0||Math.floor(tick*12)%2===0)bottle(px,529);if(triple>0){ctx.fillStyle='#49dfff';ctx.textAlign='center';ctx.font='10px monospace';ctx.fillText('TRIPLE SPRAY '+triple.toFixed(1)+'s',240,574)}
+if(!enemies.length&&state==='playing'){ctx.fillStyle='#c7ff70';ctx.textAlign='center';ctx.font='bold 24px monospace';ctx.fillText('SQUEAKY CLEAN!',240,270)}
+}
+
+for(const p of particles){ctx.globalAlpha=Math.min(1,p.life*3);rect(p.x,p.y,4,4,p.c)}
+ctx.globalAlpha=1;ctx.textAlign='center';ctx.font='bold 12px monospace';for(const f of floaters){ctx.globalAlpha=Math.min(1,f.life*2);ctx.fillStyle=f.c;ctx.fillText(f.text,f.x,f.y)}
+ctx.globalAlpha=1;if(flash>0&&!reduce){ctx.globalAlpha=Math.min(.55,flash*2);ctx.fillStyle='#d8ffff';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
+}
+
+function frame(t){const dt=Math.min(.035,(t-last)/1000||0);last=t;if(state!=='paused')update(dt);draw();requestAnimationFrame(frame)}
+
+$('start').onclick=()=>state==='paused'?pause():start();$('pause').onclick=pause;$('wipe').onclick=wipe;$('sound').onclick=()=>{sound=!sound;$('sound').textContent='SOUND: '+(sound?'ON':'OFF');$('sound').setAttribute('aria-pressed',String(sound));if(sound)tone(600,.1,'triangle')}
+;
+window.addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON')return;if(['ArrowLeft','ArrowRight',' ','a','A','d','D','x','X','p','P','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat){if(e.key.toLowerCase()==='p')pause();if(e.key.toLowerCase()==='x')wipe();if(e.key==='Enter'&&['ready','over'].includes(state))start()}
+keys.add(e.key)}
+}
+);window.addEventListener('keyup',e=>keys.delete(e.key));window.addEventListener('blur',()=>{keys.clear();pointer=null;if(state==='playing')pause()}
+);document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')pause()}
+);
+function aim(e){let r=canvas.getBoundingClientRect();px=Math.max(24,Math.min(W-24,(e.clientX-r.left)*W/r.width))}
+
+canvas.addEventListener('pointerdown',e=>{if(state!=='playing')return;e.preventDefault();canvas.focus();pointer=e.pointerId;canvas.setPointerCapture(e.pointerId);aim(e)}
+);canvas.addEventListener('pointermove',e=>{if(pointer===e.pointerId)aim(e)}
+);for(const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(name,e=>{if(pointer===e.pointerId)pointer=null}
+);
+function hold(id,key){const el=$(id);el.addEventListener('pointerdown',e=>{if(state!=='playing')return;e.preventDefault();el.setPointerCapture(e.pointerId);keys.add(key)}
+);for(const name of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(name,()=>keys.delete(key))}
+hold('left','ArrowLeft');hold('right','ArrowRight');hold('spray',' ');
+hud();requestAnimationFrame(frame);
+</script>
+</body></html>
